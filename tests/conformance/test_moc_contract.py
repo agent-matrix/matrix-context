@@ -10,11 +10,10 @@ import pytest
 
 pytest.importorskip("jsonschema")
 
-from jsonschema import Draft202012Validator  # noqa: E402
-
-from moc_contract import CONTRACT_VERSION, OBJECTS  # noqa: E402
-from moc_contract.conformance import in_process_client, run  # noqa: E402
-from moc_contract.loader import all_schemas, validate  # noqa: E402
+from jsonschema import Draft202012Validator
+from moc_contract import CONTRACT_VERSION, OBJECTS
+from moc_contract.conformance import in_process_client, run
+from moc_contract.loader import all_schemas, validate
 
 
 def test_all_schemas_are_valid_draft202012():

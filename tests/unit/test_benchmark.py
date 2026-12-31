@@ -6,15 +6,18 @@ well-formed results, that metrics aggregate the full contract, and that the
 hybrid router actually routes (routing accuracy is reported for MoC variants).
 """
 from benchmarks.moc_rag_benchmark.generate import generate, split
-from benchmarks.moc_rag_benchmark.metrics import (aggregate, ndcg_at_k,
-                                                  precision_at_k, recall_at_k,
-                                                  reciprocal_rank)
-from benchmarks.moc_rag_benchmark.report import (render_markdown,
-                                                 render_variant_comparison, winner)
-from benchmarks.moc_rag_benchmark.runners import ALGORITHMS, Corpus
 from benchmarks.moc_rag_benchmark.hf_card import dataset_card
-from benchmarks.moc_rag_benchmark.variants import (CATEGORIES, VARIANT_CATEGORY,
-                                                   make_variants)
+from benchmarks.moc_rag_benchmark.metrics import (
+    aggregate,
+    ndcg_at_k,
+    precision_at_k,
+    recall_at_k,
+    reciprocal_rank,
+)
+from benchmarks.moc_rag_benchmark.report import render_markdown, render_variant_comparison, winner
+from benchmarks.moc_rag_benchmark.runners import ALGORITHMS, Corpus
+from benchmarks.moc_rag_benchmark.variants import CATEGORIES, VARIANT_CATEGORY, make_variants
+
 from matrix_context.embedding.hashing import HashingEmbedder
 
 
@@ -69,7 +72,7 @@ def test_splits_are_disjoint_and_cover():
 
 # --------------------------------------------------------------- variants
 def test_five_variants_per_topic_with_stable_gold():
-    contexts, queries, gold = generate()
+    _, queries, gold = generate()
     # exactly five variant kinds, one query each per topic
     assert {q.variant for q in queries} == {
         "direct", "paraphrased", "underspecified", "cross_expert", "adversarial"}
@@ -96,7 +99,7 @@ def test_variant_test_splits_are_parallel():
 def test_adversarial_query_embeds_misleading_term():
     """Adversarial variants reuse the topic's `wrong` value — the same value the
     contradictory hard negative uses — so flat retrieval is genuinely tempted."""
-    contexts, queries, _ = generate()
+    _, queries, _ = generate()
     topic_wrong = {}
     # recover each topic's `wrong` via its contradictory negative text
     from benchmarks.moc_rag_benchmark.generate import _topics
@@ -126,7 +129,7 @@ def test_variant_comparison_report_renders():
 
 
 def test_make_variants_covers_all_kinds():
-    contexts, _, _ = generate()
+    _, _, _ = generate()
     from benchmarks.moc_rag_benchmark.generate import _topics
     for t in _topics()[:5]:
         kinds = {v for v, _t, _d in make_variants(t)}
@@ -159,7 +162,7 @@ def _small():
 
 def test_every_runner_produces_well_formed_results():
     corpus, queries, gold_by_qid, expected = _small()
-    for name, factory in ALGORITHMS.items():
+    for factory in ALGORITHMS.values():
         runner = factory(corpus, budget=200)
         results = [runner.run(q) for q in queries]
         assert all(r.ranked_ids for r in results)

@@ -6,6 +6,7 @@ mirror the beginner SDK (:mod:`matrix_context.simple`) one-to-one.
 """
 from __future__ import annotations
 
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -131,7 +132,7 @@ def _ingest_url(ctx: ContextManager, url: str, scope: str, expert: str):
 
     req = urllib.request.Request(
         url, headers={"User-Agent": "matrix-context-cli/0.1 (+https://github.com/agent-matrix/matrix-context)"})
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (explicit http(s) only)
+    with urllib.request.urlopen(req, timeout=30) as resp:
         data = resp.read().decode("utf-8", errors="ignore")
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as fh:
         fh.write(data)
@@ -244,7 +245,7 @@ def cmd_doctor(ctx: ContextManager, proj: _project.Project) -> int:
     try:
         n = len(ctx.store.all_items())
         rows.append(("store", "ok", f"{proj.db} ({n} item(s))"))
-    except Exception as e:  # pragma: no cover - defensive
+    except (OSError, sqlite3.Error, ValueError, RuntimeError) as e:  # pragma: no cover
         rows.append(("store", "fail", str(e)))
     if proj.discovered:
         rows.append(("project", "ok", f"{proj.root / _project.PROJECT_DIR}"))
@@ -260,7 +261,7 @@ def cmd_doctor(ctx: ContextManager, proj: _project.Project) -> int:
     try:
         from ..serve.rest.app import serve  # noqa: F401
         rows.append(("server", "ok", "REST /v1 + Console UI importable"))
-    except Exception as e:  # pragma: no cover - defensive
+    except (ImportError, OSError, RuntimeError) as e:  # pragma: no cover
         rows.append(("server", "fail", str(e)))
 
     glyph = {"ok": "✓", "warn": "!", "fail": "✗"}
@@ -346,6 +347,7 @@ def _passthrough(module: str, label: str, rest) -> int:
 
 def cmd_adapters() -> int:
     import pkgutil
+
     from .. import adapters as adapters_pkg
     print("Built-in agent adapters (matrix_context.adapters):")
     for mod in pkgutil.iter_modules(adapters_pkg.__path__):

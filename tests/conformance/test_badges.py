@@ -1,11 +1,11 @@
 """Conformance badge generator: facets reflect ground truth, SVGs are valid."""
-import xml.dom.minidom as minidom
+from xml.dom import minidom
 
 import pytest
 
 pytest.importorskip("jsonschema")
 
-from moc_contract.badges import badge_svg, evaluate, write_badges  # noqa: E402
+from moc_contract.badges import badge_svg, evaluate, write_badges
 
 
 def test_facets_reflect_reference_status():

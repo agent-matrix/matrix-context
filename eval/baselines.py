@@ -1,14 +1,13 @@
 """Baseline: classic flat RAG — one flat index, dense top-k packed to budget."""
 from __future__ import annotations
-from typing import List, Tuple
 
 from matrix_context.embedding.base import Embedder
 from matrix_context.retrieval.dense import dense_rank
 from matrix_context.schema.item import ContextItem
 
 
-def flat_rag(query: str, embedder: Embedder, items: List[ContextItem],
-             budget: int) -> Tuple[List[str], int]:
+def flat_rag(query: str, embedder: Embedder, items: list[ContextItem],
+             budget: int) -> tuple[list[str], int]:
     by_id = {it.id: it for it in items}
     ranked = dense_rank(embedder.encode(query), items)
     picked, tokens = [], 0

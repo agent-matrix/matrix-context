@@ -6,9 +6,9 @@ semantic quality, not a model; the benchmark shows routing on this stub does
 not beat flat RAG. Use a real Embedder in production.
 """
 from __future__ import annotations
+
 import hashlib
 import re
-from typing import List
 
 import numpy as np
 
@@ -19,7 +19,7 @@ class HashingEmbedder:
     def __init__(self, dim: int = 512):
         self.dim = dim
 
-    def _features(self, text: str) -> List[str]:
+    def _features(self, text: str) -> list[str]:
         words = _TOKEN.findall(text.lower())
         feats = list(words)
         for w in words:

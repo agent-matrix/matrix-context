@@ -1,7 +1,6 @@
-from matrix_context import HashingEmbedder
+from matrix_context import ContextItem, HashingEmbedder
 from matrix_context.routing.router import ContextRouter
 from matrix_context.routing.rules import keyword_experts
-from matrix_context import ContextItem
 
 
 def test_router_returns_decision_with_scores():

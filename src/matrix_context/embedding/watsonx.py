@@ -4,6 +4,7 @@ Wraps ibm-watsonx-ai Embeddings behind the Embedder protocol. Implement once a
 watsonx endpoint/credentials path is wired through config.
 """
 from __future__ import annotations
+
 import numpy as np
 
 
