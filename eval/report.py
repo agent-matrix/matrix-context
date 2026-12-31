@@ -1,17 +1,16 @@
 """Render the eval results as a comparison table."""
 from __future__ import annotations
-from typing import List
 
 
-def render(rows: List[dict], embedder: str = "hashing") -> str:
+def render(rows: list[dict], embedder: str = "hashing") -> str:
     live = embedder not in ("hashing", "", None)
     stub_label = ("LIVE = live router (real embedder)" if live
                   else "STUB = offline hashing gate")
     out = ["=" * 78,
            f"{stub_label} | CMPT = competent gate | FLAT = classic RAG",
            "=" * 78,
-           f"{'query':<11}{'gold':>5}{'STUB_R':>8}{'STUB_d':>7}{'CMPT_R':>8}"
-           f"{'CMPT_d':>7}{'FLAT_R':>8}{'FLAT_d':>7}",
+           (f"{'query':<11}{'gold':>5}{'STUB_R':>8}{'STUB_d':>7}{'CMPT_R':>8}"
+           f"{'CMPT_d':>7}{'FLAT_R':>8}{'FLAT_d':>7}"),
            "-" * 78]
     agg = {k: 0.0 for k in ("gold", "sr", "sd", "cr", "cd", "ct", "fr", "fd", "ft", "rh")}
     for r in rows:

@@ -3,6 +3,7 @@
 Descriptions seed each expert's centroid before any items exist (cold start).
 """
 from __future__ import annotations
+
 from ..schema.enums import EXPERTS
 
 EXPERT_DESCRIPTIONS = {

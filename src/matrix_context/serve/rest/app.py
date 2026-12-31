@@ -26,7 +26,6 @@ import json
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from typing import Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 from ... import CONTRACT_VERSION, __version__
@@ -50,7 +49,7 @@ def inspector_html() -> str:
     return _INSPECTOR_HTML.read_text(encoding="utf-8")
 
 
-def console_asset(name: str) -> Optional[Tuple[bytes, str]]:
+def console_asset(name: str) -> tuple[bytes, str] | None:
     """Read a bundled Console asset by name (path-traversal safe).
 
     Returns ``(bytes, content_type)`` or ``None`` if it is not a known file.
@@ -99,7 +98,7 @@ class RestService:
         return {"experts": [{"name": e, "description": EXPERT_DESCRIPTIONS.get(e, "")}
                             for e in EXPERTS]}
 
-    def list_items(self, query: Dict[str, list]) -> dict:
+    def list_items(self, query: dict[str, list]) -> dict:
         scope = (query.get("scope") or [None])[0]
         expert = (query.get("expert") or [None])[0]
         items = self.m.items(scope=scope, expert=expert)
@@ -207,8 +206,8 @@ _ITEM_PREFIX = f"{API_PREFIX}/items/"
 
 
 def dispatch(service: RestService, method: str, path: str,
-             body: Optional[dict] = None,
-             query: Optional[Dict[str, list]] = None) -> Tuple[int, dict]:
+             body: dict | None = None,
+             query: dict[str, list] | None = None) -> tuple[int, dict]:
     """Pure router: map a request to a handler and return (status, payload)."""
     method = method.upper()
     try:
@@ -314,9 +313,9 @@ def _make_handler(service: RestService):
     return Handler
 
 
-def create_app(manager: Optional[ContextManager] = None, *,
+def create_app(manager: ContextManager | None = None, *,
                host: str = "127.0.0.1", port: int = 8088,
-               name: str = "rest", path: Optional[str] = None) -> HTTPServer:
+               name: str = "rest", path: str | None = None) -> HTTPServer:
     """Build (but do not start) the HTTP server bound to ``host:port``.
 
     A single-threaded server is used so the SQLite connection stays on one
@@ -330,8 +329,8 @@ def create_app(manager: Optional[ContextManager] = None, *,
 
 
 def serve(host: str = "127.0.0.1", port: int = 8088,
-          manager: Optional[ContextManager] = None,
-          name: str = "rest", path: Optional[str] = None) -> None:  # pragma: no cover
+          manager: ContextManager | None = None,
+          name: str = "rest", path: str | None = None) -> None:  # pragma: no cover
     server = create_app(manager, host=host, port=port, name=name, path=path)
     print(f"matrix-context REST listening on http://{host}:{port}{API_PREFIX}")
     try:

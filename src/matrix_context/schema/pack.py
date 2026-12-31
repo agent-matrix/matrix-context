@@ -1,7 +1,7 @@
 """Context pack result types."""
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Dict, List
 
 from .item import ContextItem
 
@@ -10,16 +10,16 @@ from .item import ContextItem
 class PackedItem:
     item: ContextItem
     final_score: float
-    breakdown: Dict[str, float]
+    breakdown: dict[str, float]
 
 
 @dataclass
 class ContextPack:
-    items: List[PackedItem] = field(default_factory=list)
-    selected_experts: List[str] = field(default_factory=list)
+    items: list[PackedItem] = field(default_factory=list)
+    selected_experts: list[str] = field(default_factory=list)
     routing_reason: str = ""
     tokens: int = 0
-    dropped: List[Dict] = field(default_factory=list)
+    dropped: list[dict] = field(default_factory=list)
 
     def to_prompt(self) -> str:
         lines = ["Relevant context:", ""]
@@ -28,5 +28,5 @@ class ContextPack:
         return "\n".join(lines)
 
     @property
-    def citations(self) -> List[str]:
+    def citations(self) -> list[str]:
         return [p.item.id for p in self.items]

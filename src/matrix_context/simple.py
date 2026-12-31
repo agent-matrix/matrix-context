@@ -13,7 +13,7 @@ full engine underneath via ``memory.ctx``.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # avoid importing the engine at module import time
     from .manager import ContextManager
@@ -30,21 +30,21 @@ class Memory:
     as ``memory.ctx`` if you need the full advanced API.
     """
 
-    def __init__(self, ctx: "ContextManager") -> None:
+    def __init__(self, ctx: ContextManager) -> None:
         self.ctx = ctx
 
     # -- write ----------------------------------------------------------- #
     def add(self, text: str, expert: str = "semantic", scope: str = "/",
-            importance: float = 0.5, tags=None, ttl: Optional[float] = None) -> "ContextItem":
+            importance: float = 0.5, tags=None, ttl: float | None = None) -> ContextItem:
         """Remember a piece of text. The one method beginners need to write."""
         return self.ctx.remember(text, expert=expert, scope=scope,
                                  importance=importance, tags=tuple(tags or ()), ttl=ttl)
 
     # Friendly aliases (documented surface stays `add`).
-    def remember(self, text: str, **kw) -> "ContextItem":
+    def remember(self, text: str, **kw) -> ContextItem:
         return self.add(text, **kw)
 
-    def save(self, text: str, **kw) -> "ContextItem":
+    def save(self, text: str, **kw) -> ContextItem:
         return self.add(text, **kw)
 
     # -- read ------------------------------------------------------------ #
@@ -56,7 +56,7 @@ class Memory:
         """Same as :meth:`ask` — reads naturally inside an agent chat loop."""
         return self.ask(query, scope=scope, max_tokens=max_tokens)
 
-    def pack(self, query: str, scope: str = "/", max_tokens: int = 400) -> "ContextPack":
+    def pack(self, query: str, scope: str = "/", max_tokens: int = 400) -> ContextPack:
         """Return the structured :class:`ContextPack` (for agent code)."""
         return self.ctx.build_pack(query, scope=scope, max_tokens=max_tokens)
 
@@ -64,7 +64,7 @@ class Memory:
         """Explain *why* memory was selected for ``query``."""
         return self.ctx.inspect(query, scope=scope, max_tokens=max_tokens)
 
-    def list(self, scope: Optional[str] = None, expert: Optional[str] = None) -> list:
+    def list(self, scope: str | None = None, expert: str | None = None) -> list:
         """List stored items, optionally filtered by scope and/or expert."""
         return self.ctx.items(scope=scope, expert=expert)
 
@@ -100,7 +100,7 @@ class Memory:
         return f"<Memory name={self.ctx.config.name!r} items={n}>"
 
 
-def open(name: str = "default", path: Optional[str] = None) -> Memory:
+def open(name: str = "default", path: str | None = None) -> Memory:
     """Open (or create) a memory store by name. The entry point for beginners.
 
         import matrix_context as mc

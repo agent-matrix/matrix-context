@@ -5,18 +5,18 @@ budget: STUB (offline hashing gate), CMPT (competent gate = real-embedder
 regime), FLAT (classic RAG). Run:  python -m eval.harness
 """
 from __future__ import annotations
+
 import argparse
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Set
 
 from matrix_context import ContextManager, HashingEmbedder
 from matrix_context.context.assembler import assemble_pack
 from matrix_context.retrieval.fusion import hybrid_retrieve
 
-from .baselines import flat_rag
 from . import metrics
+from .baselines import flat_rag
 from .report import render
 
 DATA_DIR = Path(__file__).parent / "datasets"
@@ -30,13 +30,12 @@ def _make_embedder(name: str):
     if name in ("hashing", "", None):
         return HashingEmbedder()
     if name in ("sentence-transformers", "st"):
-        from matrix_context.embedding.sentence_transformers import (
-            SentenceTransformerEmbedder)
+        from matrix_context.embedding.sentence_transformers import SentenceTransformerEmbedder
         return SentenceTransformerEmbedder()
     raise ValueError(f"unknown embedder: {name}")
 
 
-def _load(name: str) -> List[dict]:
+def _load(name: str) -> list[dict]:
     rows = []
     for line in (DATA_DIR / name).read_text().splitlines():
         line = line.strip()
@@ -47,14 +46,14 @@ def _load(name: str) -> List[dict]:
     return rows
 
 
-def run(embedder: str = "hashing") -> List[dict]:
+def run(embedder: str = "hashing") -> list[dict]:
     emb = _make_embedder(embedder)
     ctx = ContextManager.create("eval", path=":memory:", embedder=emb)
     data = _load("synthetic_typed.jsonl")
     for r in data:
         ctx.remember(r["content"], expert=r["expert"], importance=r["importance"])
     queries = _load("queries.jsonl")
-    gold: Dict[str, Set[str]] = {
+    gold: dict[str, set[str]] = {
         q["id"]: {r["content"] for r in data if r.get("gold_for") == q["id"]}
         for q in queries}
 

@@ -4,9 +4,9 @@ Metadata + content live in SQL; embeddings are float32 blobs. In production the
 lexical channel becomes FTS5; the vector channel can move to pgvector/Milvus.
 """
 from __future__ import annotations
+
 import sqlite3
 import time
-from typing import List, Optional
 
 import numpy as np
 
@@ -48,18 +48,18 @@ class SqliteStore:
             embedding=np.frombuffer(r[8], dtype=np.float32) if r[8] else None,
         )
 
-    def candidates(self, experts: List[str], scope: str,
-                   now: Optional[float] = None) -> List[ContextItem]:
+    def candidates(self, experts: list[str], scope: str,
+                   now: float | None = None) -> list[ContextItem]:
         now = now if now is not None else time.time()
         q = (f"SELECT * FROM items WHERE expert IN "
              f"({','.join('?' * len(experts))}) AND scope LIKE ?")
         rows = self.db.execute(q, (*experts, scope.rstrip('/') + '%')).fetchall()
         return [it for it in (self._row(r) for r in rows) if it.is_live(now)]
 
-    def all_items(self) -> List[ContextItem]:
+    def all_items(self) -> list[ContextItem]:
         return [self._row(r) for r in self.db.execute("SELECT * FROM items")]
 
-    def get(self, item_id: str) -> Optional[ContextItem]:
+    def get(self, item_id: str) -> ContextItem | None:
         r = self.db.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
         return self._row(r) if r else None
 

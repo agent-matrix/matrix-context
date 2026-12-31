@@ -4,22 +4,22 @@ Pure-Python for inspectability and zero deps. FTS5 (SQLite) / Postgres text
 search are the production swap-ins behind the same call signature.
 """
 from __future__ import annotations
+
 import math
 import re
 from collections import Counter
-from typing import List, Tuple
 
 from ..schema.item import ContextItem
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 
 
-def tokenize(s: str) -> List[str]:
+def tokenize(s: str) -> list[str]:
     return _TOKEN.findall(s.lower())
 
 
-def bm25_rank(query: str, items: List[ContextItem],
-              k1: float = 1.5, b: float = 0.75) -> List[Tuple[str, float]]:
+def bm25_rank(query: str, items: list[ContextItem],
+              k1: float = 1.5, b: float = 0.75) -> list[tuple[str, float]]:
     docs = [tokenize(it.content) for it in items]
     if not docs:
         return []

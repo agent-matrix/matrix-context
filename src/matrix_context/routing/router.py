@@ -8,8 +8,8 @@ plugs in (see llm_gate.py). Every decision is returned with scores + reason so
 `inspect()` can explain why an expert fired.
 """
 from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -20,8 +20,8 @@ from .experts import EXPERT_DESCRIPTIONS
 
 @dataclass
 class RoutingDecision:
-    selected: List[str]
-    scores: Dict[str, float]
+    selected: list[str]
+    scores: dict[str, float]
     widened: bool
     reason: str
 
@@ -34,7 +34,7 @@ class ContextRouter:
         self.decisive_gap = decisive_gap
         self._desc = {e: embedder.encode(d) for e, d in EXPERT_DESCRIPTIONS.items()}
 
-    def _centroid(self, expert: str, items: List[ContextItem]) -> Optional[np.ndarray]:
+    def _centroid(self, expert: str, items: list[ContextItem]) -> np.ndarray | None:
         embs = [it.embedding for it in items
                 if it.expert == expert and it.embedding is not None]
         base = self._desc.get(expert)
@@ -46,7 +46,7 @@ class ContextRouter:
         n = np.linalg.norm(c)
         return c / n if n > 0 else c
 
-    def route(self, query: str, items: List[ContextItem],
+    def route(self, query: str, items: list[ContextItem],
               top_experts: int = 3) -> RoutingDecision:
         q = self.embedder.encode(query)
         experts = sorted(set(list(EXPERT_DESCRIPTIONS) + [it.expert for it in items]))

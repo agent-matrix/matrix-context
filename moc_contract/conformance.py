@@ -15,19 +15,19 @@ invariants (routing, budget, inspectability, error semantics).
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, List, Tuple
 
 from . import CONTRACT_VERSION
 from .loader import validate
 
-Call = Callable[..., Tuple[int, dict]]
+Call = Callable[..., tuple[int, dict]]
 PREFIX = "/v1"
 
 
 @dataclass
 class Report:
-    checks: List[Tuple[str, bool, str]] = field(default_factory=list)
+    checks: list[tuple[str, bool, str]] = field(default_factory=list)
 
     def add(self, name: str, ok: bool, detail: str = ""):
         self.checks.append((name, ok, detail))

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Optional, Tuple
 
 import numpy as np
 
@@ -22,13 +21,13 @@ class ContextItem:
     expert: str
     scope: str = "/"
     importance: float = 0.5                  # 0..1, author-set (learned in v2)
-    tags: Tuple[str, ...] = ()
+    tags: tuple[str, ...] = ()
     id: str = field(default_factory=new_id)
     created_at: float = field(default_factory=time.time)
-    ttl: Optional[float] = None              # seconds; None = no expiry
-    embedding: Optional[np.ndarray] = None   # filled by the store on write
+    ttl: float | None = None              # seconds; None = no expiry
+    embedding: np.ndarray | None = None   # filled by the store on write
 
-    def is_live(self, now: Optional[float] = None) -> bool:
+    def is_live(self, now: float | None = None) -> bool:
         if self.ttl is None:
             return True
         now = now if now is not None else time.time()

@@ -18,7 +18,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 PROJECT_DIR = ".matrix-context"
 CONFIG_NAME = "matrix-context.yaml"
@@ -93,7 +92,7 @@ class Project:
         return self._int("top_experts", 2)
 
 
-def find_root(start: Optional[Path] = None) -> Optional[Path]:
+def find_root(start: Path | None = None) -> Path | None:
     """Walk up from ``start`` (default cwd) for a directory with ``.matrix-context/``."""
     cur = (start or Path.cwd()).resolve()
     for d in (cur, *cur.parents):
@@ -102,7 +101,7 @@ def find_root(start: Optional[Path] = None) -> Optional[Path]:
     return None
 
 
-def load(db_override: Optional[str] = None) -> Project:
+def load(db_override: str | None = None) -> Project:
     """Resolve the active project for the current working directory."""
     root = find_root()
     if root is not None:
@@ -118,7 +117,7 @@ def load(db_override: Optional[str] = None) -> Project:
     return Project(Path.cwd(), db, DEFAULTS.copy(), discovered=False)
 
 
-def init(name: Optional[str] = None, root: Optional[Path] = None) -> Project:
+def init(name: str | None = None, root: Path | None = None) -> Project:
     """Create (or update) ``.matrix-context/`` in ``root`` (default cwd)."""
     root = (root or Path.cwd()).resolve()
     pdir = root / PROJECT_DIR

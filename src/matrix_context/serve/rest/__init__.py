@@ -2,4 +2,4 @@
 from .app import API_PREFIX, RestService, create_app, dispatch, serve
 from .routes import ROUTES
 
-__all__ = ["API_PREFIX", "RestService", "create_app", "dispatch", "serve", "ROUTES"]
+__all__ = ["API_PREFIX", "ROUTES", "RestService", "create_app", "dispatch", "serve"]
