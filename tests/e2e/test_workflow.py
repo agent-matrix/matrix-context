@@ -142,8 +142,11 @@ def test_agent_generator_emitted_code_runs(tmp_path):
 
     t = emit_template("Research assistant", framework="react",
                       store_path=str(tmp_path / "gen.matrix-context.db"))
-    ns: dict = {}
-    exec(compile(t.code, "matrix_memory.py", "exec"), ns)
+    import runpy
+
+    module = tmp_path / "matrix_memory.py"
+    module.write_text(t.code, encoding="utf-8")
+    ns = runpy.run_path(str(module))
     ns["bootstrap"]()
     ns["record_turn"]("The user prefers Postgres for audit logs.", "Noted.")
     assert "Postgres" in ns["build_context"]("what database for audit logs?")

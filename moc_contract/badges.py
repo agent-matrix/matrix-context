@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Dict
 
 from . import CONTRACT_VERSION
 from .conformance import Report, http_client, in_process_client, run
@@ -31,7 +30,7 @@ RED = "#e05d44"
 DEFAULT_OUT = Path(__file__).resolve().parents[1] / "badges"
 
 
-def _facets(report: Report) -> Dict[str, dict]:
+def _facets(report: Report) -> dict[str, dict]:
     """Derive per-facet status from a conformance report."""
     api_ok = report.ok
     inspect_checks = [(n, ok) for n, ok, _ in report.checks
@@ -58,14 +57,12 @@ def _mcp_status() -> dict:
         from matrix_context.serve.mcp import transports
         transports.stdio()           # scaffold raises NotImplementedError
         status = "compatible"
-    except NotImplementedError:
-        status = "pending"
-    except Exception:
+    except (ImportError, NotImplementedError, OSError):
         status = "pending"
     return {"label": "MoC MCP v1", "status": status, "passed": 0, "total": 0}
 
 
-def evaluate(call=None) -> Dict[str, dict]:
+def evaluate(call=None) -> dict[str, dict]:
     report = run(call or in_process_client())
     facets = _facets(report)
     facets["mcp"] = _mcp_status()
@@ -115,7 +112,7 @@ _COLOR = {"compatible": GREEN, "pending": GREY, "failing": RED}
 _MESSAGE = {"compatible": "compatible", "pending": "pending", "failing": "failing"}
 
 
-def write_badges(out_dir: Path, call=None) -> Dict[str, dict]:
+def write_badges(out_dir: Path, call=None) -> dict[str, dict]:
     out_dir.mkdir(parents=True, exist_ok=True)
     facets = evaluate(call)
     files = {"api": "moc_api_v1.svg", "inspect": "moc_inspect_v1.svg",
@@ -141,7 +138,7 @@ def main(argv=None) -> int:
     call = http_client(args.url) if args.url else None
     facets = write_badges(Path(args.out), call)
     print(f"MoC Contract v{CONTRACT_VERSION} badges -> {args.out}")
-    for key, fac in facets.items():
+    for fac in facets.values():
         print(f"  {fac['label']:16s} {fac['status']:11s} "
               f"({fac['passed']}/{fac['total']})")
     return 0

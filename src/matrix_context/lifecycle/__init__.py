@@ -1,3 +1,3 @@
-from .decay import recency_decay, is_expired
+from .decay import is_expired, recency_decay
 
-__all__ = ["recency_decay", "is_expired"]
+__all__ = ["is_expired", "recency_decay"]

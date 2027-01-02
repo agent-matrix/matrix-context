@@ -1,5 +1,6 @@
 """Local Ollama embeddings client.  [v1 — stub]"""
 from __future__ import annotations
+
 import numpy as np
 
 

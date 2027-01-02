@@ -5,8 +5,8 @@ solved greedily under a token budget. The redundancy term dedups near-identical
 memories at read time without a separate pass.
 """
 from __future__ import annotations
+
 import time
-from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -16,23 +16,23 @@ from ..schema.item import ContextItem
 from ..schema.pack import ContextPack, PackedItem
 
 
-def assemble_pack(candidate_scores: Dict[str, float],
-                  items_by_id: Dict[str, ContextItem],
-                  selected_experts: List[str], routing_reason: str,
+def assemble_pack(candidate_scores: dict[str, float],
+                  items_by_id: dict[str, ContextItem],
+                  selected_experts: list[str], routing_reason: str,
                   max_tokens: int = 600,
                   wR: float = 1.0, wI: float = 0.4, wT: float = 0.3, wD: float = 0.6,
-                  now: Optional[float] = None) -> ContextPack:
+                  now: float | None = None) -> ContextPack:
     now = now if now is not None else time.time()
     mx = max(candidate_scores.values()) if candidate_scores else 1.0
     mx = mx or 1.0
     pool = [items_by_id[i] for i in candidate_scores]
     pack = ContextPack(selected_experts=selected_experts, routing_reason=routing_reason)
-    chosen: List[np.ndarray] = []
+    chosen: list[np.ndarray] = []
 
     while pool:
-        best: Optional[ContextItem] = None
+        best: ContextItem | None = None
         best_s: float = -1e9
-        best_bd: Dict[str, float] = {}
+        best_bd: dict[str, float] = {}
         for it in pool:
             rel = candidate_scores[it.id] / mx
             rec = recency_decay(it, now)

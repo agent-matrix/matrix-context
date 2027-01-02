@@ -4,14 +4,14 @@ Naive paragraph chunking. Richer chunking/extraction/PII live in chunk.py /
 extract.py / the governance layer (v1).
 """
 from __future__ import annotations
+
 from pathlib import Path
-from typing import List
 
 from ..schema.item import ContextItem
 
 
 def ingest_file(path: str, scope: str = "/", expert: str = "document",
-                max_chars: int = 800) -> List[ContextItem]:
+                max_chars: int = 800) -> list[ContextItem]:
     text = Path(path).read_text(encoding="utf-8", errors="ignore")
     chunks, buf = [], ""
     for para in text.split("\n\n"):

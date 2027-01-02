@@ -24,8 +24,8 @@ via :meth:`explain` (``inspect()``).
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from enum import Enum
-from typing import Dict, Iterable, List
 
 from ..manager import ContextManager
 from ..schema.pack import ContextPack
@@ -60,7 +60,7 @@ class HomePilotAdapter:
         return f"{self.scope}/{kind}"
 
     # -------------------------------------------------------------- profile in
-    def load_profile(self, profile: Dict[str, str]) -> int:
+    def load_profile(self, profile: dict[str, str]) -> int:
         """Map profile fields -> profile expert (always-injectable identity)."""
         n = 0
         for key, value in profile.items():
@@ -71,7 +71,7 @@ class HomePilotAdapter:
             n += 1
         return n
 
-    def load_persona(self, persona: Dict) -> Dict[str, int]:
+    def load_persona(self, persona: dict) -> dict[str, int]:
         """Split a HomePilot persona definition into profile + learned memory.
 
         Profile-shaped fields become always-injectable profile facts; the rest
@@ -81,12 +81,12 @@ class HomePilotAdapter:
         prof = {k: persona[k] for k in PROFILE_FIELDS if persona.get(k)}
         counts = {"profile": self.load_profile(prof), "memory": 0}
 
-        memories: List[str] = []
+        memories: list[str] = []
         if persona.get("system_prompt"):
             memories.append(f"persona style: {persona['system_prompt']}")
         for k in ("key_techniques", "unique_behaviors", "affirmations"):
             for v in persona.get(k, []) or []:
-                memories.append(f"{k[:-1] if k.endswith('s') else k}: {v}")
+                memories.append(f"{k.removesuffix('s')}: {v}")
         counts["memory"] = self.load_memories(memories, expert="semantic")
         return counts
 
@@ -141,7 +141,7 @@ class HomePilotAdapter:
                                 max_tokens=max_tokens, pin_experts=PINNED_EXPERTS)
 
     # ------------------------------------------------------- live state (v1 seam)
-    def load_live_state(self, state: Dict[str, str]) -> int:
+    def load_live_state(self, state: dict[str, str]) -> int:
         """Device / persona live state -> live_state expert (always injectable).
 
         The live-state expert is a v1 component; until then these are stored and

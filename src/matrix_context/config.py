@@ -1,5 +1,6 @@
 """Configuration model. from_env reads MATRIX_CONTEXT_* variables."""
 from __future__ import annotations
+
 import os
 from dataclasses import dataclass
 
@@ -14,7 +15,7 @@ class Config:
     top_experts: int = 2            # promoted from the bake-off (moc_rag winner)
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         g = os.environ.get
         return cls(
             name=g("MATRIX_CONTEXT_NAME", "default"),

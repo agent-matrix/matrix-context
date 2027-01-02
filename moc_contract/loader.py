@@ -10,14 +10,13 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
 
 SCHEMA_DIR = Path(__file__).parent / "schemas"
 BASE_URI = "https://schemas.agent-matrix.org/moc/v1/"
 
 
 @lru_cache(maxsize=1)
-def all_schemas() -> Dict[str, dict]:
+def all_schemas() -> dict[str, dict]:
     """Map schema name (file stem) -> parsed schema dict."""
     return {p.stem: json.loads(p.read_text()) for p in sorted(SCHEMA_DIR.glob("*.json"))}
 
