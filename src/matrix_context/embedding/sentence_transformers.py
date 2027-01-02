@@ -4,6 +4,7 @@ This is the regime the benchmark shows actually beats flat RAG. Lazy import so
 the package stays dependency-light when the stub is used.
 """
 from __future__ import annotations
+
 import numpy as np
 
 

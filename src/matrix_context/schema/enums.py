@@ -1,5 +1,6 @@
 """Enumerations and the MVP expert taxonomy."""
 from __future__ import annotations
+
 from enum import Enum
 
 # MVP expert taxonomy. These are typed memory partitions, NOT learned MoE experts.

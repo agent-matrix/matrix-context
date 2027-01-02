@@ -7,7 +7,6 @@
     print(ctx.inspect("How should I design this agent?"))
 """
 from __future__ import annotations
-from typing import Optional
 
 from .config import Config
 from .context.assembler import assemble_pack
@@ -54,26 +53,26 @@ def _make_embedder(name: str) -> Embedder:
 
 class ContextManager:
     def __init__(self, store: SqliteStore, router: ContextRouter, embedder: Embedder,
-                 config: Optional[Config] = None):
+                 config: Config | None = None):
         self.store, self.router, self.embedder = store, router, embedder
         self.config = config or Config()
 
     @classmethod
-    def create(cls, name: str = "default", path: Optional[str] = None,
-               embedder: Optional[Embedder] = None) -> "ContextManager":
+    def create(cls, name: str = "default", path: str | None = None,
+               embedder: Embedder | None = None) -> ContextManager:
         embedder = embedder or HashingEmbedder()
         store = SqliteStore(path or f"{name}.matrix-context.db", embedder)
         return cls(store, ContextRouter(embedder), embedder, Config(name=name))
 
     @classmethod
-    def from_env(cls) -> "ContextManager":
+    def from_env(cls) -> ContextManager:
         cfg = Config.from_env()
         emb = _make_embedder(cfg.embedder)
         store = SqliteStore(cfg.path or f"{cfg.name}.matrix-context.db", emb)
         return cls(store, ContextRouter(emb), emb, cfg)
 
     def remember(self, content: str, expert: str = "semantic", scope: str = "/",
-                 importance: float = 0.5, tags=(), ttl: Optional[float] = None) -> ContextItem:
+                 importance: float = 0.5, tags=(), ttl: float | None = None) -> ContextItem:
         return self.store.add(ContextItem(content=content, expert=expert, scope=scope,
                                           importance=importance, tags=tuple(tags), ttl=ttl))
 
@@ -82,8 +81,8 @@ class ContextManager:
     # and tokens at equal recall — so 2 is the promoted engine default.
     DEFAULT_TOP_EXPERTS = 2
 
-    def items(self, scope: Optional[str] = None,
-              expert: Optional[str] = None) -> list:
+    def items(self, scope: str | None = None,
+              expert: str | None = None) -> list:
         """List stored items, optionally filtered by scope prefix and/or expert."""
         out = self.store.all_items()
         if scope and scope.rstrip("/"):

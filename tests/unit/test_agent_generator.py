@@ -53,8 +53,11 @@ def test_emitted_in_process_client_executes_and_remembers(tmp_path):
     """The generated module must run: bootstrap, record a turn, recall it."""
     t = emit_template("Note taker", framework="react",
                       store_path=str(tmp_path / "mem.matrix-context.db"))
-    ns: dict = {}
-    exec(compile(t.code, "matrix_memory.py", "exec"), ns)
+    import runpy
+
+    module = tmp_path / "matrix_memory.py"
+    module.write_text(t.code, encoding="utf-8")
+    ns = runpy.run_path(str(module))
     ns["bootstrap"]()
     ns["record_turn"]("The user prefers Postgres for audit logs.",
                       "Noted: Postgres for audit logs.")

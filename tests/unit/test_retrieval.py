@@ -1,7 +1,7 @@
 from matrix_context import ContextItem, HashingEmbedder
-from matrix_context.retrieval.lexical import bm25_rank
 from matrix_context.retrieval.dense import dense_rank
-from matrix_context.retrieval.fusion import rrf, hybrid_retrieve
+from matrix_context.retrieval.fusion import hybrid_retrieve, rrf
+from matrix_context.retrieval.lexical import bm25_rank
 
 
 def _items():

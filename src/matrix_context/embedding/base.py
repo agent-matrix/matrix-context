@@ -3,6 +3,7 @@ swap HashingEmbedder for a real model and routing quality (and therefore the
 product's advantage over flat RAG) jumps. See eval/ for the measured effect.
 """
 from __future__ import annotations
+
 from typing import Protocol
 
 import numpy as np

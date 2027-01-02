@@ -26,7 +26,6 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Dict, Optional
 
 FRAMEWORKS = ("react", "crewai", "langgraph")
 
@@ -47,8 +46,8 @@ class EmittedTemplate:
     framework: str
     variant: str  # IN_PROCESS | MCP
     slug: str
-    scopes: Dict[str, str]
-    files: Dict[str, str] = field(default_factory=dict)
+    scopes: dict[str, str]
+    files: dict[str, str] = field(default_factory=dict)
     entrypoint: str = "matrix_memory.py"
 
     @property
@@ -66,7 +65,7 @@ def _slug(text: str, fallback: str = "agent") -> str:
     return s or fallback
 
 
-def _default_scopes(slug: str, purpose: str) -> Dict[str, str]:
+def _default_scopes(slug: str, purpose: str) -> dict[str, str]:
     """Example scopes appropriate to the agent's purpose.
 
     Profile is always-injectable identity; semantic/episodic are recalled by
@@ -78,7 +77,7 @@ def _default_scopes(slug: str, purpose: str) -> Dict[str, str]:
         "semantic": f"{base}/knowledge",
         "episodic": f"{base}/history",
     }
-    if re.search(r"govern|policy|complian|audit|secure", purpose or "", re.I):
+    if re.search(r"govern|policy|complian|audit|secure", purpose or "", re.IGNORECASE):
         scopes["policy"] = f"{base}/policy"
     return scopes
 
@@ -86,10 +85,10 @@ def _default_scopes(slug: str, purpose: str) -> Dict[str, str]:
 # --------------------------------------------------------------------------- #
 # In-process client (shared core + framework-specific call sites)
 # --------------------------------------------------------------------------- #
-def _client_module(slug: str, purpose: str, scopes: Dict[str, str],
+def _client_module(slug: str, purpose: str, scopes: dict[str, str],
                    store_path: str, max_tokens: int, framework: str) -> str:
     seed = []
-    for expert, scope in scopes.items():
+    for expert in scopes:
         if expert == "profile":
             seed.append(
                 f'    ctx.remember("purpose: {purpose}", expert="profile", '
@@ -182,7 +181,7 @@ def _mcp_config(slug: str, store_path: str) -> str:
     return json.dumps(cfg, indent=2)
 
 
-def _mcp_client_module(slug: str, purpose: str, scopes: Dict[str, str],
+def _mcp_client_module(slug: str, purpose: str, scopes: dict[str, str],
                        store_path: str, max_tokens: int, framework: str) -> str:
     scopes_literal = json.dumps(scopes, indent=4).replace("null", "None")
     return f'''"""Matrix Context (MCP) memory layer for `{slug}` ({framework}).
@@ -232,8 +231,8 @@ def _readme(slug: str, variant: str, framework: str) -> str:
 
 
 def emit_template(purpose: str = "", framework: str = "react", *,
-                  mcp: bool = False, scopes: Optional[Dict[str, str]] = None,
-                  store_path: Optional[str] = None, name: Optional[str] = None,
+                  mcp: bool = False, scopes: dict[str, str] | None = None,
+                  store_path: str | None = None, name: str | None = None,
                   max_tokens: int = 256) -> EmittedTemplate:
     """Emit the Matrix Context client code + config for a generated project.
 
@@ -256,7 +255,7 @@ def emit_template(purpose: str = "", framework: str = "react", *,
     store_path = store_path or f"./{slug}.matrix-context.db"
     variant = MCP if mcp else IN_PROCESS
 
-    files: Dict[str, str] = {}
+    files: dict[str, str] = {}
     if mcp:
         files["matrix_memory.py"] = _mcp_client_module(
             slug, purpose, scopes, store_path, max_tokens, framework)

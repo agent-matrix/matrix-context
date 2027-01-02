@@ -1,14 +1,24 @@
 """Matrix Context — a local-first, inspectable Mixture-of-Contexts engine and
 MCP server for agent memory."""
-from .manager import ContextManager
 from .config import Config
-from .schema import ContextItem, ContextPack, RecallQuery, EXPERTS
-from .embedding import HashingEmbedder, Embedder
+from .embedding import Embedder, HashingEmbedder
+from .manager import ContextManager
+from .schema import EXPERTS, ContextItem, ContextPack, RecallQuery
 from .simple import Memory, open  # beginner API: mc.open(...).add(...).ask(...)
 
-__all__ = ["ContextManager", "Config", "ContextItem", "ContextPack",
-           "RecallQuery", "EXPERTS", "HashingEmbedder", "Embedder",
-           "Memory", "open", "CONTRACT_VERSION"]
+__all__ = [
+           "CONTRACT_VERSION",
+           "EXPERTS",
+           "Config",
+           "ContextItem",
+           "ContextManager",
+           "ContextPack",
+           "Embedder",
+           "HashingEmbedder",
+           "Memory",
+           "RecallQuery",
+           "open",
+]
 __version__ = "0.1.0"
 
 # MoC Contract version — the frozen public wire contract (JSON Schema + OpenAPI +

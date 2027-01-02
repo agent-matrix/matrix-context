@@ -6,9 +6,9 @@ Requires the `mcp` extra.
 """
 from __future__ import annotations
 
-from .tools import TOOLS
-from .resources import RESOURCE_TEMPLATES
 from .prompts import PROMPTS
+from .resources import RESOURCE_TEMPLATES
+from .tools import TOOLS
 
 
 def serve(transport: str = "stdio", host: str = "127.0.0.1", port: int = 8088,
